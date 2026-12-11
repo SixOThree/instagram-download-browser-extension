@@ -112,7 +112,9 @@ export const getDataFromAPI = async (articleNode: HTMLElement) => {
             return null;
         }
         if (!mediaInfoCache.has(mediaId)) {
-            const url = 'https://i.instagram.com/api/v1/media/' + mediaId + '/info/';
+            // i.instagram.com now answers HTTP 200 with {"status":"fail"} for web sessions;
+            // the same endpoint on www.instagram.com still returns the media info.
+            const url = 'https://www.instagram.com/api/v1/media/' + mediaId + '/info/';
             const resp = await fetch(url, {
                 method: 'GET',
                 headers: {
@@ -129,6 +131,11 @@ export const getDataFromAPI = async (articleNode: HTMLElement) => {
                 return null;
             }
             const respJson = await resp.json();
+            // Instagram can answer HTTP 200 with {"status":"fail"}; don't cache that as valid data.
+            if (respJson?.status !== 'ok' || !Array.isArray(respJson.items) || respJson.items.length === 0) {
+                console.log(`Fetch info API returned no items: ${respJson?.status} ${respJson?.message ?? ''}`);
+                return null;
+            }
             mediaInfoCache.set(mediaId, respJson);
         }
         const infoJson = mediaInfoCache.get(mediaId);
