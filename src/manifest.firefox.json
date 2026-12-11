@@ -42,7 +42,10 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "1094918@gmail.com"
+      "id": "instagram-downloader@sixothree",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     },
     "gecko_android": {
       "strict_min_version": "120.0a1"
